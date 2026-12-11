@@ -1,0 +1,147 @@
+{
+  "scenarios": [
+    {
+      "id": "coffee-shop",
+      "icon": "☕",
+      "level": "Beginner",
+      "title_en": "Ordering at a Coffee Shop",
+      "title_id": "Memesan di Kedai Kopi",
+      "desc_en": "Practice polite requests, drink sizes, and paying at a café.",
+      "desc_id": "Latih permintaan sopan, ukuran minuman, dan pembayaran di kafe.",
+      "role_en": "Friendly Barista at Brew & Co.",
+      "role_id": "Barista Ramah di Brew & Co.",
+      "mission_en": "Order an iced latte with oat milk, ask for a pastry, and pay by card.",
+      "mission_id": "Pesan iced latte dengan susu oat, tanya kue yang tersedia, dan bayar pakai kartu.",
+      "starter_prompt": "Hi there! Welcome to Brew & Co. What can I get started for you today?",
+      "vocabulary": [
+        { "word": "I'd like...", "meaning_id": "Saya ingin... (sopan)", "example": "I'd like a medium iced latte, please." },
+        { "word": "Oat milk", "meaning_id": "Susu gandum / oat", "example": "Could I have it with oat milk?" },
+        { "word": "For here or to go?", "meaning_id": "Minum di sini atau dibawa pulang?", "example": "Is that for here or to go?" },
+        { "word": "Tap to pay", "meaning_id": "Bayar dengan menempelkan kartu", "example": "Can I tap to pay with my card?" }
+      ],
+      "indo_hints": [
+        "Gunakan 'Could I get...' atau 'I'd like...' agar terdengar lebih sopan daripada 'I want...'.",
+        "Tambahkan 'please' di akhir kalimat permintaan."
+      ]
+    },
+    {
+      "id": "job-interview",
+      "icon": "💼",
+      "level": "Intermediate",
+      "title_en": "Tech & Office Job Interview",
+      "title_id": "Wawancara Kerja Kantor & Tech",
+      "desc_en": "Answer classic HR questions using Past Simple (V2) and Present Perfect (V3).",
+      "desc_id": "Jawab pertanyaan HR klasik memakai Past Simple (V2) dan Present Perfect (V3).",
+      "role_en": "Senior Hiring Manager",
+      "role_id": "Manajer Rekrutmen Senior",
+      "mission_en": "Introduce yourself, describe a project you built (use V2!), and share one strength.",
+      "mission_id": "Perkenalkan dirimu, jelaskan proyek yang pernah kamu buat (pakai V2!), dan sebutkan satu kelebihanmu.",
+      "starter_prompt": "Good morning! Thanks for coming in today. Could you tell me a little about yourself and a project you recently worked on?",
+      "vocabulary": [
+        { "word": "I led / I built", "meaning_id": "Saya memimpin / Saya membangun (V2)", "example": "Last year, I built a customer dashboard." },
+        { "word": "I have worked", "meaning_id": "Saya telah bekerja (V3)", "example": "I have worked in this field for three years." },
+        { "word": "Collaborate", "meaning_id": "Berkolaborasi", "example": "I collaborated closely with the design team." },
+        { "word": "Problem-solver", "meaning_id": "Pemecah masalah", "example": "My biggest strength is being a calm problem-solver." }
+      ],
+      "indo_hints": [
+        "Saat menceritakan pengalaman di masa lalu yang waktunya jelas (misal: last year), gunakan V2 (built, wrote, led).",
+        "Saat menyebut pengalaman dari dulu sampai sekarang, gunakan have/has + V3."
+      ]
+    },
+    {
+      "id": "airport-travel",
+      "icon": "✈️",
+      "level": "Beginner",
+      "title_en": "Airport Check-in & Immigration",
+      "title_id": "Check-in Bandara & Imigrasi",
+      "desc_en": "Navigate baggage drop, seat requests, and immigration questions.",
+      "desc_id": "Latihan bagasi, pilih kursi pesawat, dan jawab pertanyaan imigrasi.",
+      "role_en": "Airline Check-in Agent",
+      "role_id": "Petugas Check-in Maskapai",
+      "mission_en": "Check in one suitcase, ask for a window seat, and state the purpose of your trip.",
+      "mission_id": "Check-in satu koper, minta kursi dekat jendela, dan jelaskan tujuan perjalananmu.",
+      "starter_prompt": "Hello! May I see your passport and booking confirmation, please? Are you checking any bags today?",
+      "vocabulary": [
+        { "word": "Window seat", "meaning_id": "Kursi dekat jendela", "example": "Could I have a window seat, please?" },
+        { "word": "Carry-on bag", "meaning_id": "Tas kabin", "example": "I only have this carry-on bag." },
+        { "word": "Boarding pass", "meaning_id": "Kartu naik pesawat", "example": "Here is your boarding pass. Gate B4." },
+        { "word": "Vacation / Business", "meaning_id": "Liburan / Bisnis", "example": "I'm traveling for vacation for five days." }
+      ],
+      "indo_hints": [
+        "Gunakan 'I'm staying for...' untuk menyebut lama tinggal.",
+        "Jangan lupa perbedaan 'aisle seat' (kursi lorong) dan 'window seat' (kursi jendela)."
+      ]
+    },
+    {
+      "id": "restaurant-dining",
+      "icon": "🍽️",
+      "level": "Intermediate",
+      "title_en": "Dining & Dietary Requests",
+      "title_id": "Makan di Restoran & Alergi Makanan",
+      "desc_en": "Ask about ingredients, report a mistake in your order, and ask for the bill.",
+      "desc_id": "Tanya bahan makanan, komplain pesanan salah dengan sopan, dan minta tagihan.",
+      "role_en": "Restaurant Server",
+      "role_id": "Pelayan Restoran",
+      "mission_en": "Ask if a dish contains peanuts, order a main course, and ask for the bill.",
+      "mission_id": "Tanya apakah hidangan mengandung kacang, pesan makanan utama, dan minta tagihan.",
+      "starter_prompt": "Good evening! Welcome to The Green Table. Would you like to hear tonight's specials, or are you ready to order?",
+      "vocabulary": [
+        { "word": "Allergic to", "meaning_id": "Alergi terhadap", "example": "I'm allergic to peanuts. Does this dish have any?" },
+        { "word": "Recommend", "meaning_id": "Merekomendasikan", "example": "What would you recommend?" },
+        { "word": "Could we get the bill?", "meaning_id": "Bisa kami minta tagihannya?", "example": "Excuse me, could we get the bill, please?" },
+        { "word": "Separate checks", "meaning_id": "Tagihan terpisah", "example": "Could we do separate checks?" }
+      ],
+      "indo_hints": [
+        "Untuk bertanya bahan makanan, gunakan 'Does this contain...' atau 'Is there any... in this?'.",
+        "Di Inggris sering memakai 'bill', di Amerika sering memakai 'check'."
+      ]
+    },
+    {
+      "id": "doctor-visit",
+      "icon": "🩺",
+      "level": "Intermediate",
+      "title_en": "At the Doctor's Clinic",
+      "title_id": "Konsultasi di Klinik Dokter",
+      "desc_en": "Explain symptoms, how long you've felt sick, and understand prescriptions.",
+      "desc_id": "Jelaskan gejala sakit, sudah berapa lama dirasakan, dan pahami resep dokter.",
+      "role_en": "General Practitioner (Doctor)",
+      "role_id": "Dokter Umum",
+      "mission_en": "Describe having a sore throat and fever since yesterday, and ask how often to take medicine.",
+      "mission_id": "Jelaskan sakit tenggorokan dan demam sejak kemarin, lalu tanya aturan minum obat.",
+      "starter_prompt": "Hello, please have a seat. What seems to be troubling you today?",
+      "vocabulary": [
+        { "word": "Sore throat", "meaning_id": "Sakit tenggorokan", "example": "I've had a sore throat since yesterday." },
+        { "word": "Fever", "meaning_id": "Demam", "example": "I also have a mild fever." },
+        { "word": "Dosage", "meaning_id": "Dosis / aturan minum", "example": "How many times a day should I take this?" },
+        { "word": "Prescription", "meaning_id": "Resep dokter", "example": "Where can I pick up this prescription?" }
+      ],
+      "indo_hints": [
+        "Gunakan 'I've had...' (Present Perfect) + 'since yesterday' atau 'for two days' untuk gejala yang masih berlangsung."
+      ]
+    },
+    {
+      "id": "daily-standup",
+      "icon": "💻",
+      "level": "Advanced",
+      "title_en": "Remote Team Daily Standup",
+      "title_id": "Meeting Harian Tim Remote (Standup)",
+      "desc_en": "Give crisp updates on what you did yesterday, today's plan, and blockers.",
+      "desc_id": "Berikan update singkat tentang kerjaan kemarin, rencana hari ini, dan kendala.",
+      "role_en": "Engineering Team Lead",
+      "role_id": "Team Lead Engineering",
+      "mission_en": "Report what you finished yesterday (V2), what you'll do today, and mention one blocker.",
+      "mission_id": "Laporkan apa yang selesai kemarin (V2), rencana hari ini, dan sebutkan satu kendala (blocker).",
+      "starter_prompt": "Morning everyone! Let's kick off standup. You're up first—what did you wrap up yesterday and what's on your plate today?",
+      "vocabulary": [
+        { "word": "Wrap up", "meaning_id": "Menyelesaikan", "example": "Yesterday I wrapped up the login API." },
+        { "word": "Blocker", "meaning_id": "Hambatan / kendala", "example": "My only blocker is waiting for design approval." },
+        { "word": "On my plate", "meaning_id": "Tugas yang sedang dikerjakan", "example": "Today, I have unit tests on my plate." },
+        { "word": "Follow up", "meaning_id": "Menindaklanjuti", "example": "I'll follow up with Sarah after this call." }
+      ],
+      "indo_hints": [
+        "Gunakan V2 untuk 'Yesterday I...' (fixed, deployed, wrote, tested).",
+        "Gunakan 'I'm going to...' atau 'I'll...' untuk rencana hari ini."
+      ]
+    }
+  ]
+}

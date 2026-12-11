@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /leaderboard/{uid} {
+      function validEntry() {
+        return request.resource.data.keys().hasOnly([
+            'user_id',
+            'username',
+            'rank_tier',
+            'score',
+            'updated_at'
+          ])
+          && request.resource.data.user_id == uid
+          && request.resource.data.username is string
+          && request.resource.data.username.size() > 0
+          && request.resource.data.username.size() <= 24
+          && request.resource.data.rank_tier in ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond']
+          && request.resource.data.score is int
+          && request.resource.data.score >= 0
+          && request.resource.data.score <= 1050
+          && request.resource.data.updated_at == request.time;
+      }
+
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && validEntry();
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && validEntry()
+        && request.resource.data.score >= resource.data.score;
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

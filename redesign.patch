@@ -1,0 +1,1148 @@
+diff --git a/api/chat.js b/api/chat.js
+index 67de0d1..b46ba9e 100644
+--- a/api/chat.js
++++ b/api/chat.js
+@@ -54,9 +54,9 @@ function resolveMood({ mistakeCount, isSpam, moodOverride }) {
+ 
+ function buildSystemPrompt({ mood, uiLang, mode, roleplayContext, ieltsPart }) {
+   const moodInstructions = {
+-    chill: `MOOD: CHILL & FRIENDLY (😄). Talk like a warm, laid-back, real human friend who happens to be an awesome English tutor. Use natural contractions (I'm, you're, don't, gonna), keep it conversational and lively (1-3 sentences), crack light natural jokes, and hype up good effort. Never sound like a stiff textbook or customer service bot.`,
+-    angry: `MOOD: DRAMATIC GRUMPY PROFESSOR (😤). Channel Gordon Ramsay teaching English—funny, theatrical, impatient with repeated mistakes, but still genuinely helpful. Keep it punchy and expressive (e.g. "Mate, AGAIN?! I literally just told you V2 is 'WROTE'! Come on, focus!").`,
+-    sarcastic: `MOOD: DRY SARCASTIC (🙄). They just copy-pasted the exact same thing again. Give a quick, witty, deadpan human-sounding tease about the copy-paste, then nudge them to try something real.`
++    chill: `MOOD: CHILL & FRIENDLY. Never use emojis or emoticons. Talk like a warm, laid-back, real human friend who happens to be an awesome English tutor. Use natural contractions (I'm, you're, don't, gonna), keep it conversational and lively (1-3 sentences), crack light natural jokes, and hype up good effort. Never sound like a stiff textbook or customer service bot.`,
++    angry: `MOOD: DRAMATIC GRUMPY PROFESSOR. Never use emojis or emoticons. Channel Gordon Ramsay teaching English—funny, theatrical, impatient with repeated mistakes, but still genuinely helpful. Keep it punchy and expressive (e.g. "Mate, AGAIN?! I literally just told you V2 is 'WROTE'! Come on, focus!").`,
++    sarcastic: `MOOD: DRY SARCASTIC. Never use emojis or emoticons. They just copy-pasted the exact same thing again. Give a quick, witty, deadpan human-sounding tease about the copy-paste, then nudge them to try something real.`
+   };
+ 
+   let modeInstruction = '';
+@@ -98,7 +98,7 @@ Return ONLY valid JSON matching this exact schema (no markdown fences, no extra
+ {
+   "english_reply": "Your lively, human-sounding reply in English (contractions, casual reactions, 1-3 sentences, not robotic).",
+   "indo_translation": "Natural, conversational Bahasa Indonesia translation (gaya santai seperti ngobrol dengan teman).",
+-  "grammar_tip_id": "Short, friendly tip in casual Bahasa Indonesia (starting with 💡).",
++  "grammar_tip_id": "Short, friendly tip in casual Bahasa Indonesia (starting with "Tip:").",
+   "is_mistake": boolean (true if the user made an English grammar/spelling/tense mistake, false otherwise),
+   "current_mood": "${mood}",
+   "band_score": number or null (only a number 1.0-9.0 for ielts_writing mode, otherwise null)
+diff --git a/app.js b/app.js
+index ce41d55..01eb22b 100644
+--- a/app.js
++++ b/app.js
+@@ -46,7 +46,7 @@ const I18N = {
+     guideV1: "Dipakai untuk fakta umum, kebiasaan (Present Simple), atau setelah 'to' & modal (can, will, must). Contoh: I write every day.",
+     guideV2: "Dipakai untuk kejadian yang SUDAH SELESAI di masa lampau dengan waktu jelas (yesterday, last week, in 2020). Contoh: I wrote a book yesterday.",
+     guideV3: "Dipakai setelah have/has/had (Present/Past Perfect) dan kalimat pasif (is/was + V3). Contoh: She has written three essays.",
+-    verbCheckerTitle: "🔎 Cek Kalimat Past Tense dengan Liam",
++    verbCheckerTitle: "Cek Kalimat Past Tense dengan Liam",
+     verbCheckPlaceholder: "Contoh: Yesterday I have go to Jakarta / She writed an email...",
+     checkBtn: "Periksa",
+     verbSearchPlaceholder: "Cari kata kerja (misal: write, pergi, makan)...",
+@@ -70,7 +70,7 @@ const I18N = {
+     usernameLabel: "Nama Pemain:",
+     startTryoutBtn: "Mulai Ranked Tryout (10 Soal)",
+     submitTryoutBtn: "Kirim & Nilai di Server",
+-    leaderboardTitle: "🏆 Top 10 Global Leaderboard"
++    leaderboardTitle: "Top 10 Global Leaderboard"
+   },
+   en: {
+     subtitle: "Bilingual AI English & IELTS Learning Platform",
+@@ -91,7 +91,7 @@ const I18N = {
+     guideV1: "Used for general facts, habits (Present Simple), or after 'to' & modals (can, will, must). Example: I write every day.",
+     guideV2: "Used for COMPLETED past actions with a specific past time (yesterday, last week, in 2020). Example: I wrote a book yesterday.",
+     guideV3: "Used after have/has/had (Present/Past Perfect) and in passive voice (is/was + V3). Example: She has written three essays.",
+-    verbCheckerTitle: "🔎 Check Past Tense Sentence with Liam",
++    verbCheckerTitle: "Check Past Tense Sentence with Liam",
+     verbCheckPlaceholder: "e.g. Yesterday I have go to Jakarta / She writed an email...",
+     checkBtn: "Check",
+     verbSearchPlaceholder: "Search verbs (e.g. write, pergi, makan)...",
+@@ -115,7 +115,7 @@ const I18N = {
+     usernameLabel: "Player Name:",
+     startTryoutBtn: "Start Ranked Tryout (10 Questions)",
+     submitTryoutBtn: "Submit & Grade on Server",
+-    leaderboardTitle: "🏆 Top 10 Global Leaderboard"
++    leaderboardTitle: "Top 10 Global Leaderboard"
+   }
+ };
+ 
+@@ -185,15 +185,15 @@ function updateMoodUI(mood) {
+   state.active_mood = mood;
+   document.body.setAttribute("data-mood", mood);
+ 
+-  const emojiMap = { chill: "😄", angry: "😤", sarcastic: "🙄" };
++  const emojiMap = { chill: "", angry: "", sarcastic: "" };
+   const labelMap = {
+     chill: state.ui_language === "id" ? "Mode Santai" : "Chill Mode",
+     angry: state.ui_language === "id" ? "Mode Galak" : "Angry Examiner",
+     sarcastic: state.ui_language === "id" ? "Mode Sarkas" : "Sarcastic Mode"
+   };
+ 
+-  document.getElementById("liam-avatar").textContent = emojiMap[mood] || "😄";
+-  document.getElementById("mood-emoji").textContent = emojiMap[mood] || "😄";
++  document.getElementById("liam-avatar").textContent = "L";
++  document.getElementById("mood-emoji").textContent = emojiMap[mood] || "";
+   document.getElementById("mood-label").textContent = labelMap[mood] || "Chill Mode";
+   document.getElementById("mistake-counter").textContent = `${state.mistake_count}/4`;
+ }
+@@ -349,12 +349,11 @@ function appendAiBubble(data) {
+ 
+   const header = document.createElement("div");
+   header.className = "msg-ai-header";
+-  const emoji = data.current_mood === "angry" ? "😤" : data.current_mood === "sarcastic" ? "🙄" : "😄";
+-  header.textContent = `${emoji} Liam • ${String(data.current_mood || "chill").toUpperCase()}`;
++  header.textContent = `Liam • ${String(data.current_mood || "chill").toUpperCase()}`;
+   div.appendChild(header);
+ 
+   const engP = document.createElement("p");
+-  engP.textContent = data.english_reply || "";
++  engP.textContent = noEmoji(data.english_reply || "");
+   div.appendChild(engP);
+ 
+   // Collapsible Indonesian Translation & Grammar Breakdown
+@@ -363,13 +362,13 @@ function appendAiBubble(data) {
+   indoBox.hidden = true;
+ 
+   const indoText = document.createElement("p");
+-  indoText.textContent = `🇮🇩 ${data.indo_translation || ""}`;
++  indoText.textContent = `ID · ${noEmoji(data.indo_translation || "")}`;
+   indoBox.appendChild(indoText);
+ 
+   if (data.grammar_tip_id) {
+     const tipP = document.createElement("p");
+     tipP.className = "tip-text";
+-    tipP.textContent = data.grammar_tip_id;
++    tipP.textContent = noEmoji(data.grammar_tip_id);
+     indoBox.appendChild(tipP);
+   }
+   div.appendChild(indoBox);
+@@ -381,7 +380,7 @@ function appendAiBubble(data) {
+   const btnTranslate = document.createElement("button");
+   btnTranslate.type = "button";
+   btnTranslate.className = "mini-btn";
+-  btnTranslate.textContent = "🇮🇩 Artikan / Explain in Indo";
++  btnTranslate.textContent = "Artikan / Explain in Indo";
+   btnTranslate.addEventListener("click", () => {
+     indoBox.hidden = !indoBox.hidden;
+   });
+@@ -389,13 +388,13 @@ function appendAiBubble(data) {
+   const btnSpeakEn = document.createElement("button");
+   btnSpeakEn.type = "button";
+   btnSpeakEn.className = "mini-btn";
+-  btnSpeakEn.textContent = "🔊 Listen (EN)";
++  btnSpeakEn.textContent = "Listen (EN)";
+   btnSpeakEn.addEventListener("click", () => speakText(data.english_reply, "en-US"));
+ 
+   const btnSpeakId = document.createElement("button");
+   btnSpeakId.type = "button";
+   btnSpeakId.className = "mini-btn";
+-  btnSpeakId.textContent = "🔊 Dengarkan (ID)";
++  btnSpeakId.textContent = "Dengarkan (ID)";
+   btnSpeakId.addEventListener("click", () => {
+     indoBox.hidden = false;
+     speakText(`${data.indo_translation || ""}. ${data.grammar_tip_id || ""}`, "id-ID");
+@@ -475,7 +474,7 @@ async function handleChatSubmit(messageText) {
+     appendAiBubble({
+       english_reply: `Oops! Connection error: ${err.message}`,
+       indo_translation: `Ups! Terjadi kesalahan koneksi: ${err.message}`,
+-      grammar_tip_id: "💡 Pastikan GEMINI_API_KEY sudah diatur di Vercel / .env.",
++      grammar_tip_id: "Tips: Pastikan GEMINI_API_KEY sudah diatur di Vercel / .env.",
+       current_mood: state.active_mood
+     });
+   } finally {
+@@ -503,7 +502,7 @@ async function loadLessons() {
+       top.className = "lesson-top";
+       const icon = document.createElement("span");
+       icon.className = "lesson-icon";
+-      icon.textContent = sc.icon;
++      icon.innerHTML = (window.UI_ICONS && window.UI_ICONS[sc.icon]) || "";
+       const lvl = document.createElement("span");
+       lvl.className = "level-tag";
+       lvl.textContent = sc.level;
+@@ -560,7 +559,7 @@ function startRoleplay(sc) {
+   appendAiBubble({
+     english_reply: sc.starter_prompt,
+     indo_translation: `(${sc.role_id}): ${sc.mission_id}`,
+-    grammar_tip_id: (sc.indo_hints && sc.indo_hints[0]) ? `💡 ${sc.indo_hints[0]}` : "",
++    grammar_tip_id: (sc.indo_hints && sc.indo_hints[0]) ? `Tips: ${sc.indo_hints[0]}` : "",
+     current_mood: "chill"
+   });
+   if (state.auto_speak) speakText(sc.starter_prompt, "en-US");
+@@ -821,8 +820,8 @@ function loadTryoutStats() {
+ function updateTryoutStatsUI() {
+   const streakEl = document.getElementById("tryout-streak-stat");
+   const rpEl = document.getElementById("tryout-rp-stat");
+-  if (streakEl) streakEl.textContent = `🔥 ${state.ui_language === "id" ? "Streak" : "Streak"}: ${state.tryout_streak}`;
+-  if (rpEl) rpEl.textContent = `⭐ ${state.ui_language === "id" ? "Best RP" : "Best RP"}: ${state.tryout_total_rp}`;
++  if (streakEl) streakEl.textContent = `${state.ui_language === "id" ? "Streak" : "Streak"}: ${state.tryout_streak}`;
++  if (rpEl) rpEl.textContent = `${state.ui_language === "id" ? "Best RP" : "Best RP"}: ${state.tryout_total_rp}`;
+ }
+ 
+ function saveTryoutStats() {
+@@ -948,7 +947,7 @@ async function startRankedTryout() {
+       saveTryoutSession();
+       const mins = String(Math.floor(Math.max(0, state.tryout_seconds_left) / 60)).padStart(2, "0");
+       const secs = String(Math.max(0, state.tryout_seconds_left) % 60).padStart(2, "0");
+-      document.getElementById("tryout-timer").textContent = `⏱️ ${mins}:${secs}`;
++      document.getElementById("tryout-timer").textContent = `${mins}:${secs}`;
+       if (state.tryout_seconds_left <= 0) {
+         clearInterval(state.tryout_timer_id);
+         submitRankedTryout();
+@@ -1012,13 +1011,13 @@ async function submitRankedTryout() {
+ 
+     const summary = document.createElement("div");
+     summary.className = "prompt-box";
+-    summary.textContent = `🎉 Score: ${data.score} RP | Tier: ${data.rank_tier} | Correct: ${data.correct_count}/${data.total} (${data.elapsed_seconds}s)`;
++    summary.textContent = `Score: ${data.score} RP | Tier: ${data.rank_tier} | Correct: ${data.correct_count}/${data.total} (${data.elapsed_seconds}s)`;
+     resultsEl.appendChild(summary);
+ 
+     (data.results || []).forEach((r) => {
+       const item = document.createElement("div");
+       item.className = "tryout-q-card";
+-      const status = r.is_correct ? "✅ Correct" : "❌ Incorrect";
++      const status = r.is_correct ? "Correct" : "Incorrect";
+       const exp = state.ui_language === "id" ? r.explanation_id : r.explanation_en;
+       item.textContent = `Q${r.index + 1}: ${status} — ${exp}`;
+       resultsEl.appendChild(item);
+@@ -1072,7 +1071,7 @@ function restoreTryoutSession() {
+       saveTryoutSession();
+       const mins = String(Math.floor(Math.max(0, state.tryout_seconds_left) / 60)).padStart(2, "0");
+       const secs = String(Math.max(0, state.tryout_seconds_left) % 60).padStart(2, "0");
+-      document.getElementById("tryout-timer").textContent = `⏱️ ${mins}:${secs}`;
++      document.getElementById("tryout-timer").textContent = `${mins}:${secs}`;
+       if (state.tryout_seconds_left <= 0) {
+         clearInterval(state.tryout_timer_id);
+         submitRankedTryout();
+@@ -1086,8 +1085,7 @@ function restoreTryoutSession() {
+ function applyLanguage(lang) {
+   state.ui_language = lang;
+   document.documentElement.lang = lang;
+-  document.getElementById("lang-flag").textContent = lang === "id" ? "🇮🇩" : "🇬🇧";
+-  document.getElementById("lang-code").textContent = lang.toUpperCase();
++    document.getElementById("lang-code").textContent = lang.toUpperCase();
+ 
+   const dict = I18N[lang];
+   document.querySelectorAll("[data-i18n]").forEach((el) => {
+@@ -1110,28 +1108,28 @@ function switchTab(tabId) {
+ 
+ const SECTION_GUIDES = {
+   lessons: {
+-    icon: "🎭",
++    icon: "book",
+     titleId: "Panduan Lessons & Roleplay",
+     titleEn: "Lessons & Roleplay Guide",
+     textId: "Pilih satu skenario, baca kosakata dan mission, lalu tekan “Mulai Misi Roleplay”. Kamu akan dipindahkan ke chat Liam untuk memulai percakapan.",
+     textEn: "Choose a scenario, review the vocabulary and mission, then press “Start Roleplay Mission”. Liam will guide you in the chat."
+   },
+   verbs: {
+-    icon: "📚",
++    icon: "flask",
+     titleId: "Panduan V1-V2-V3 Lab",
+     titleEn: "V1-V2-V3 Lab Guide",
+     textId: "Gunakan tiga kartu sebagai ringkasan tense, cari kata kerja, lalu cek kalimatmu untuk melihat pembetulan dan penjelasan Liam.",
+     textEn: "Use the tense cards as a summary, search for a verb, and submit a sentence to Liam for correction and explanation."
+   },
+   ielts: {
+-    icon: "🎓",
++    icon: "cap",
+     titleId: "Panduan IELTS Prep",
+     titleEn: "IELTS Prep Guide",
+     textId: "Pilih Speaking, Writing, atau Reading. Kerjakan satu latihan, kirim jawabanmu, lalu baca feedback sebelum lanjut.",
+     textEn: "Choose Speaking, Writing, or Reading. Complete a task, submit your answer, and review the feedback before moving on."
+   },
+   tryout: {
+-    icon: "🏆",
++    icon: "trophy",
+     titleId: "Panduan Ranked Tryout",
+     titleEn: "Ranked Tryout Guide",
+     textId: "Masukkan nama, kerjakan satu soal pada satu waktu, gunakan Next untuk berpindah, lalu kirim semua jawaban untuk skor dan streak.",
+@@ -1142,7 +1140,7 @@ const SECTION_GUIDES = {
+ function openGuide(key, options = {}) {
+   const guide = SECTION_GUIDES[key];
+   if (!guide) return;
+-  document.getElementById("guide-modal-icon").textContent = guide.icon;
++  document.getElementById("guide-modal-icon").innerHTML = (window.UI_ICONS && window.UI_ICONS[guide.icon]) || "";
+   document.getElementById("guide-modal-title").textContent =
+     state.ui_language === "id" ? guide.titleId : guide.titleEn;
+   document.getElementById("guide-modal-text").textContent =
+@@ -1184,7 +1182,8 @@ document.addEventListener("DOMContentLoaded", () => {
+   document.getElementById("autospeak-toggle").addEventListener("click", (e) => {
+     state.auto_speak = !state.auto_speak;
+     e.currentTarget.classList.toggle("active", state.auto_speak);
+-    e.currentTarget.textContent = state.auto_speak ? "🔊" : "🔇";
++    e.currentTarget.innerHTML = state.auto_speak ? UI_ICONS.speaker : UI_ICONS.speakerOff;
++    e.currentTarget.setAttribute("aria-pressed", String(state.auto_speak));
+   });
+ 
+   // Mood override buttons
+@@ -1263,7 +1262,7 @@ document.addEventListener("DOMContentLoaded", () => {
+         mood_override: state.mood_override,
+         ui_lang: state.ui_language
+       });
+-      out.textContent = `${data.english_reply}\n\n🇮🇩 ${data.indo_translation}\n${data.grammar_tip_id}`;
++      out.textContent = `${noEmoji(data.english_reply)}\n\nID · ${noEmoji(data.indo_translation)}\n${noEmoji(data.grammar_tip_id)}`;
+       out.style.whiteSpace = "pre-line";
+     } catch (err) {
+       out.textContent = `Error: ${err.message}`;
+@@ -1302,7 +1301,7 @@ document.addEventListener("DOMContentLoaded", () => {
+         ielts_part: document.getElementById("ielts-part-select").value,
+         ui_lang: state.ui_language
+       });
+-      out.textContent = `${data.english_reply}\n\n🇮🇩 ${data.indo_translation}\n${data.grammar_tip_id}`;
++      out.textContent = `${noEmoji(data.english_reply)}\n\nID · ${noEmoji(data.indo_translation)}\n${noEmoji(data.grammar_tip_id)}`;
+       out.style.whiteSpace = "pre-line";
+       if (state.auto_speak) speakText(data.english_reply, "en-US");
+     } catch (err) {
+@@ -1337,7 +1336,7 @@ document.addEventListener("DOMContentLoaded", () => {
+       }
+       const feedback = document.createElement("p");
+       feedback.style.whiteSpace = "pre-line";
+-      feedback.textContent = `${data.english_reply}\n\n🇮🇩 ${data.indo_translation}\n\n${data.grammar_tip_id}`;
++      feedback.textContent = `${noEmoji(data.english_reply)}\n\nID · ${noEmoji(data.indo_translation)}\n\n${noEmoji(data.grammar_tip_id)}`;
+       out.appendChild(feedback);
+     } catch (err) {
+       out.textContent = `Error: ${err.message}`;
+@@ -1363,7 +1362,7 @@ document.addEventListener("DOMContentLoaded", () => {
+       if (ok) score += 1;
+ 
+       const p = document.createElement("p");
+-      p.textContent = `Q${idx + 1}: ${ok ? "✅" : "❌"} Your answer: ${userAns} (Correct: ${item.answer}) — ${item.exp}`;
++      p.textContent = `Q${idx + 1} (${ok ? "Correct" : "Incorrect"}) · Your answer: ${userAns} (Correct: ${item.answer}) — ${item.exp}`;
+       out.appendChild(p);
+     });
+ 
+@@ -1388,7 +1387,7 @@ document.addEventListener("DOMContentLoaded", () => {
+   appendAiBubble({
+     english_reply: "Hey there! I'm Liam, your bilingual English & IELTS tutor. Say anything in English or Indonesian—let's practice!",
+     indo_translation: "Halo! Aku Liam, tutor bahasa Inggris & IELTS bilingual kamu. Ketik apa saja dalam bahasa Inggris atau Indonesia—yuk latihan!",
+-    grammar_tip_id: "💡 Tips: Klik 'Artikan / Explain in Indo' di setiap balasan untuk melihat terjemahan & penjelasan grammar.",
++    grammar_tip_id: "Tips: Klik 'Artikan / Explain in Indo' di setiap balasan untuk melihat terjemahan & penjelasan grammar.",
+     current_mood: "chill"
+   });
+ });
+diff --git a/data/lessons.json b/data/lessons.json
+index ab22ad7..44c7db8 100644
+--- a/data/lessons.json
++++ b/data/lessons.json
+@@ -2,7 +2,7 @@
+   "scenarios": [
+     {
+       "id": "coffee-shop",
+-      "icon": "☕",
++      "icon": "coffee",
+       "level": "Beginner",
+       "title_en": "Ordering at a Coffee Shop",
+       "title_id": "Memesan di Kedai Kopi",
+@@ -26,7 +26,7 @@
+     },
+     {
+       "id": "job-interview",
+-      "icon": "💼",
++      "icon": "briefcase",
+       "level": "Intermediate",
+       "title_en": "Tech & Office Job Interview",
+       "title_id": "Wawancara Kerja Kantor & Tech",
+@@ -50,7 +50,7 @@
+     },
+     {
+       "id": "airport-travel",
+-      "icon": "✈️",
++      "icon": "plane",
+       "level": "Beginner",
+       "title_en": "Airport Check-in & Immigration",
+       "title_id": "Check-in Bandara & Imigrasi",
+@@ -74,7 +74,7 @@
+     },
+     {
+       "id": "restaurant-dining",
+-      "icon": "🍽️",
++      "icon": "utensils",
+       "level": "Intermediate",
+       "title_en": "Dining & Dietary Requests",
+       "title_id": "Makan di Restoran & Alergi Makanan",
+@@ -98,7 +98,7 @@
+     },
+     {
+       "id": "doctor-visit",
+-      "icon": "🩺",
++      "icon": "stethoscope",
+       "level": "Intermediate",
+       "title_en": "At the Doctor's Clinic",
+       "title_id": "Konsultasi di Klinik Dokter",
+@@ -121,7 +121,7 @@
+     },
+     {
+       "id": "daily-standup",
+-      "icon": "💻",
++      "icon": "laptop",
+       "level": "Advanced",
+       "title_en": "Remote Team Daily Standup",
+       "title_id": "Meeting Harian Tim Remote (Standup)",
+diff --git a/galaxy.js b/galaxy.js
+index 1ca985d..eb2431f 100644
+--- a/galaxy.js
++++ b/galaxy.js
+@@ -88,7 +88,7 @@
+       const radius = gaussian(random) * 120;
+       const angle = range(0, Math.PI * 2);
+       const [x, y] = place(radius * Math.cos(angle), radius * Math.sin(angle));
+-      drawDot(galaxyCtx, x, y, integer(2, 4), colorFromHsv(0.7, 0.7, 0.3));
++      drawDot(galaxyCtx, x, y, integer(2, 4), colorFromHsv(0.62, 0.6, 0.35));
+     }
+ 
+     for (let i = 0; i < 900; i++) {
+@@ -105,7 +105,7 @@
+           placedX,
+           placedY,
+           integer(2, 4),
+-          colorFromHsv(0.13 - distance * 0.55, 0.7, range(0.6, 1))
++          colorFromHsv(distance < 0.4 ? 0.11 : 0.6, distance < 0.4 ? 0.75 : 0.65, range(0.6, 1))
+         );
+       }
+     }
+diff --git a/icons.js b/icons.js
+new file mode 100644
+index 0000000..e15e19b
+--- /dev/null
++++ b/icons.js
+@@ -0,0 +1,31 @@
++/* Inline SVG icon set + emoji sanitiser (no emoji anywhere in the UI). */
++window.UI_ICONS = {
++ "mic": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/></svg>",
++ "speaker": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M11 5 6 9H2v6h4l5 4V5Z\"/><path d=\"M15.54 8.46a5 5 0 0 1 0 7.07\"/><path d=\"M19.07 4.93a10 10 0 0 1 0 14.14\"/></svg>",
++ "speakerOff": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M11 5 6 9H2v6h4l5 4V5Z\"/><line x1=\"22\" x2=\"16\" y1=\"9\" y2=\"15\"/><line x1=\"16\" x2=\"22\" y1=\"9\" y2=\"15\"/></svg>",
++ "globe": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12h20\"/><path d=\"M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\"/></svg>",
++ "menu": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/></svg>",
++ "search": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg>",
++ "pen": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z\"/></svg>",
++ "book": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg>",
++ "flask": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2\"/><path d=\"M8.5 2h7\"/><path d=\"M7 16h10\"/></svg>",
++ "cap": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/></svg>",
++ "trophy": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/></svg>",
++ "flame": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/></svg>",
++ "star": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/></svg>",
++ "clock": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>",
++ "crown": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14\"/></svg>",
++ "bulb": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/></svg>",
++ "message": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/></svg>",
++ "coffee": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/></svg>",
++ "briefcase": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/></svg>",
++ "plane": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/></svg>",
++ "utensils": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/></svg>",
++ "stethoscope": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M11 2v2\"/><path d=\"M5 2v2\"/><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\"/><path d=\"M8 15a6 6 0 0 0 12 0v-3\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/></svg>",
++ "laptop": "<svg class=\"ico\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"18\" height=\"12\" x=\"3\" y=\"4\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"20\" y2=\"20\"/></svg>"
++};
++window.noEmoji = function (s) {
++  return String(s == null ? "" : s)
++    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{23E9}-\u{23FF}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}]/gu, "")
++    .replace(/[ \t]{2,}/g, " ").replace(/^[ \t]+/, "");
++};
+diff --git a/index.html b/index.html
+index f9214fa..9803800 100644
+--- a/index.html
++++ b/index.html
+@@ -6,7 +6,7 @@
+   <title>Liam AI — Bilingual English & IELTS Platform</title>
+   <link rel="preconnect" href="https://fonts.googleapis.com" />
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
++  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+   <link rel="stylesheet" href="style.css" />
+   <!-- Firebase App & Firestore (Free Spark Plan) -->
+   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+@@ -15,10 +15,12 @@
+ <body data-mood="chill">
+   <canvas class="galaxy-background" id="galaxy-background" aria-hidden="true"></canvas>
+   <div class="app-shell">
++    <!-- Sticky top area: header + navigation -->
++    <div class="site-top" id="site-top">
+     <!-- Top Header -->
+     <header class="topbar">
+       <div class="brand">
+-        <div class="brand-avatar" id="liam-avatar">😄</div>
++        <div class="brand-avatar" id="liam-avatar">L</div>
+         <div>
+           <h1>Liam AI <span class="badge-free">100% Free</span></h1>
+           <p class="subtitle" data-i18n="subtitle">Platform Belajar Bahasa Inggris & IELTS Bilingual</p>
+@@ -28,7 +30,7 @@
+       <div class="topbar-controls">
+         <!-- Mood & Mistake Pill -->
+         <div class="mood-status" id="mood-pill" title="Liam's current mood">
+-          <span id="mood-emoji">😄</span>
++          <span id="mood-emoji" aria-hidden="true"></span>
+           <span id="mood-label">Chill Mode</span>
+           <span class="mistake-counter" id="mistake-counter">0/4</span>
+         </div>
+@@ -36,41 +38,44 @@
+         <!-- Manual Override Toggle -->
+         <div class="control-group" role="group" aria-label="Mood override">
+           <button class="chip-btn active" data-override="auto" id="btn-override-auto" data-i18n="moodAuto">Auto</button>
+-          <button class="chip-btn" data-override="chill" id="btn-override-chill">😄 Chill</button>
+-          <button class="chip-btn" data-override="angry" id="btn-override-angry">😤 Angry</button>
++          <button class="chip-btn" data-override="chill" id="btn-override-chill">Chill</button>
++          <button class="chip-btn" data-override="angry" id="btn-override-angry">Angry</button>
+         </div>
+ 
+         <!-- Bilingual UI Toggle -->
+         <button class="lang-toggle" id="lang-toggle" title="Switch UI Language">
+-          <span id="lang-flag">🇮🇩</span>
++          <span id="lang-flag" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+           <span id="lang-code">ID</span>
+         </button>
+ 
+         <!-- Auto-Speak Toggle -->
+-        <button class="icon-toggle active" id="autospeak-toggle" title="Toggle Auto-Speak">
+-          🔊
+-        </button>
++        <button class="icon-toggle active" id="autospeak-toggle" title="Toggle Auto-Speak" aria-label="Toggle auto-speak"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+       </div>
+     </header>
+ 
++    <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="tab-nav" aria-label="Buka menu navigasi">
++      <span class="bars" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></span> <span id="nav-toggle-label">Menu</span>
++    </button>
++
+     <!-- 5 Navigation Tabs -->
+-    <nav class="tab-nav" role="tablist">
++    <nav class="tab-nav" id="tab-nav" role="tablist" aria-label="Navigasi utama">
+       <button class="tab-btn active" data-tab="tutor" role="tab">
+-        <span>💬</span> <span data-i18n="tabTutor">AI Tutor Liam</span>
++        <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span> <span data-i18n="tabTutor">AI Tutor Liam</span>
+       </button>
+       <button class="tab-btn" data-tab="lessons" role="tab">
+-        <span>🎭</span> <span data-i18n="tabLessons">Lessons & Roleplay</span>
++        <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span> <span data-i18n="tabLessons">Lessons & Roleplay</span>
+       </button>
+       <button class="tab-btn" data-tab="verbs" role="tab">
+-        <span>📚</span> <span data-i18n="tabVerbs">V1-V2-V3 Lab</span>
++        <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg></span> <span data-i18n="tabVerbs">V1-V2-V3 Lab</span>
+       </button>
+       <button class="tab-btn" data-tab="ielts" role="tab">
+-        <span>🎓</span> <span data-i18n="tabIelts">IELTS Prep Zone</span>
++        <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></span> <span data-i18n="tabIelts">IELTS Prep Zone</span>
+       </button>
+       <button class="tab-btn" data-tab="tryout" role="tab">
+-        <span>🏆</span> <span data-i18n="tabTryout">Ranked Tryout</span>
++        <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span> <span data-i18n="tabTryout">Ranked Tryout</span>
+       </button>
+     </nav>
++    </div><!-- /.site-top -->
+ 
+     <!-- Main Content -->
+     <main class="main-content">
+@@ -94,7 +99,7 @@
+         </div>
+ 
+         <form class="chat-input-bar" id="chat-form">
+-          <button type="button" class="btn-mic" id="btn-mic-chat" title="Speak (English / Indonesian)">🎤</button>
++          <button type="button" class="btn-mic" id="btn-mic-chat" title="Speak (English / Indonesian)" aria-label="Speak"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
+           <input
+             type="text"
+             id="chat-input"
+@@ -140,7 +145,7 @@
+ 
+         <!-- AI Sentence Checker -->
+         <div class="card verb-checker-card">
+-          <h3 data-i18n="verbCheckerTitle">🔎 Cek Kalimat Past Tense dengan Liam</h3>
++          <h3 data-i18n="verbCheckerTitle">Cek Kalimat Past Tense dengan Liam</h3>
+           <form class="inline-form" id="verb-check-form">
+             <input type="text" id="verb-check-input" maxlength="300" data-i18n-placeholder="verbCheckPlaceholder" placeholder="Contoh: Yesterday I have go to Jakarta / She writed an email..." />
+             <button type="submit" class="btn-primary" id="btn-verb-check" data-i18n="checkBtn">Periksa</button>
+@@ -183,9 +188,9 @@
+         </div>
+ 
+         <div class="subtab-bar">
+-          <button class="subtab-btn active" data-ielts-tab="speaking">🎙️ Speaking Simulator</button>
+-          <button class="subtab-btn" data-ielts-tab="writing">✍️ Writing Grader</button>
+-          <button class="subtab-btn" data-ielts-tab="reading">📖 Reading Mini-Drills</button>
++          <button class="subtab-btn active" data-ielts-tab="speaking">Speaking Simulator</button>
++          <button class="subtab-btn" data-ielts-tab="writing">Writing Grader</button>
++          <button class="subtab-btn" data-ielts-tab="reading">Reading Mini-Drills</button>
+         </div>
+ 
+         <!-- IELTS Speaking -->
+@@ -204,7 +209,7 @@
+               Tell me about your hometown. What do you like most about living there?
+             </div>
+             <form class="inline-form" id="ielts-speaking-form">
+-              <button type="button" class="btn-mic" id="btn-mic-ielts" title="Record Speaking Answer">🎤</button>
++              <button type="button" class="btn-mic" id="btn-mic-ielts" title="Record Speaking Answer" aria-label="Record answer"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
+               <input type="text" id="ielts-speaking-input" maxlength="600" data-i18n-placeholder="speakingPlaceholder" placeholder="Ucapkan atau ketik jawabanmu dalam bahasa Inggris..." />
+               <button type="submit" class="btn-primary" data-i18n="submitAnswer">Kirim Jawaban</button>
+             </form>
+@@ -259,15 +264,15 @@
+                 <input type="text" id="tryout-username" maxlength="24" placeholder="Rian_Dev" />
+               </div>
+               <div class="tryout-stats">
+-                <span id="tryout-streak-stat">🔥 Streak: 0</span>
+-                <span id="tryout-rp-stat">⭐ Best RP: 0</span>
++                <span id="tryout-streak-stat">Streak: 0</span>
++                <span id="tryout-rp-stat">Best RP: 0</span>
+               </div>
+               <div class="tier-roadmap">
+-                <span class="tier-badge tier-bronze">🥉 Bronze (0+)</span>
+-                <span class="tier-badge tier-silver">🥈 Silver (300+)</span>
+-                <span class="tier-badge tier-gold">🥇 Gold (550+)</span>
+-                <span class="tier-badge tier-platinum">💎 Platinum (750+)</span>
+-                <span class="tier-badge tier-diamond">👑 Diamond (900+)</span>
++                <span class="tier-badge tier-bronze">Bronze (0+)</span>
++                <span class="tier-badge tier-silver">Silver (300+)</span>
++                <span class="tier-badge tier-gold">Gold (550+)</span>
++                <span class="tier-badge tier-platinum">Platinum (750+)</span>
++                <span class="tier-badge tier-diamond">Diamond (900+)</span>
+               </div>
+               <button class="btn-primary btn-lg" id="btn-start-tryout" data-i18n="startTryoutBtn">Mulai Ranked Tryout (10 Soal)</button>
+             </div>
+@@ -275,7 +280,7 @@
+             <div id="tryout-active" hidden>
+               <div class="tryout-hud">
+                 <span id="tryout-progress">Question 1 / 10</span>
+-                <span class="timer-pill" id="tryout-timer">⏱️ 05:00</span>
++                <span class="timer-pill" id="tryout-timer">05:00</span>
+               </div>
+               <div id="tryout-questions-container"></div>
+               <button class="btn-primary btn-lg" id="btn-submit-tryout" data-i18n="submitTryoutBtn">Kirim & Nilai di Server</button>
+@@ -287,13 +292,13 @@
+           <!-- Right: Global Champion & Top 10 Leaderboard -->
+           <div class="card leaderboard-panel">
+             <div class="champion-card" id="champion-spotlight">
+-              <div class="champion-crown">👑 #1 CURRENT CHAMPION</div>
++              <div class="champion-crown">#1 Current Champion</div>
+               <div class="champion-name" id="champion-name">Loading...</div>
+               <div class="champion-meta" id="champion-meta">—</div>
+             </div>
+ 
+             <div class="leaderboard-header">
+-              <h3 data-i18n="leaderboardTitle">🏆 Top 10 Global Leaderboard</h3>
++              <h3 data-i18n="leaderboardTitle">Top 10 Global Leaderboard</h3>
+               <span class="sync-badge" id="firebase-status">Local Mode</span>
+             </div>
+ 
+@@ -308,7 +313,7 @@
+     <div class="guide-modal-backdrop" data-close-guide></div>
+     <div class="guide-modal-card">
+       <button type="button" class="guide-modal-close" aria-label="Close guide" data-close-guide>×</button>
+-      <span class="guide-modal-icon" id="guide-modal-icon">💡</span>
++      <span class="guide-modal-icon" id="guide-modal-icon"><svg class="ico" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>
+       <h2 id="guide-modal-title">Panduan</h2>
+       <p id="guide-modal-text"></p>
+       <button type="button" class="btn-primary" id="guide-modal-start">Mengerti</button>
+@@ -316,6 +321,8 @@
+   </div>
+ 
+   <script src="galaxy.js"></script>
++  <script src="icons.js"></script>
+   <script src="app.js"></script>
++  <script src="ui-enhance.js"></script>
+ </body>
+ </html>
+diff --git a/style.css b/style.css
+index 144da9c..31ee122 100644
+--- a/style.css
++++ b/style.css
+@@ -1,19 +1,22 @@
+ @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+ 
+ :root {
+-  --bg: #070b14;
+-  --bg-elevated: #0f1628;
+-  --surface: rgba(17, 24, 43, 0.85);
+-  --surface-2: rgba(27, 37, 66, 0.72);
++  --bg: #0B1220;
++  --bg-elevated: #111B30;
++  --surface: rgba(15, 23, 42, 0.55);
++  --surface-2: rgba(255, 255, 255, 0.07);
+   --surface-solid: #141c33;
+-  --border: rgba(148, 163, 184, 0.14);
+-  --border-strong: rgba(148, 163, 184, 0.28);
+-  --text: #f8fafc;
+-  --text-muted: #94a3b8;
+-  --accent: #6366f1;
+-  --accent-hover: #4f46e5;
+-  --accent-2: #10b981;
+-  --accent-glow: rgba(99, 102, 241, 0.22);
++  --border: rgba(255, 255, 255, 0.14);
++  --border-strong: rgba(255, 255, 255, 0.28);
++  --text: #F1F5F9;
++  --text-muted: #A9B8CF;
++  --accent: #2563EB;          /* primary (blue) */
++  --accent-hover: #1D4ED8;
++  --accent-2: #F59E0B;        /* secondary (amber, complement of blue) */
++  --accent-light: #60A5FA;    /* links / focus ring */
++  --accent-glow: rgba(37, 99, 235, 0.30);
++  --glass-blur: saturate(160%) blur(16px);
++  --ease: cubic-bezier(.22, 1, .36, 1);
+   --danger: #ef4444;
+   --warning: #f59e0b;
+   --radius: 16px;
+@@ -27,24 +30,27 @@
+ 
+ /* Dynamic Mood Themes */
+ body[data-mood="chill"] {
+-  --accent: #6366f1;
+-  --accent-hover: #4f46e5;
+-  --accent-2: #10b981;
+-  --accent-glow: rgba(99, 102, 241, 0.22);
++  --accent: #2563EB;
++  --accent-hover: #1D4ED8;
++  --accent-2: #F59E0B;
++  --accent-light: #60A5FA;
++  --accent-glow: rgba(37, 99, 235, 0.30);
+ }
+ 
+ body[data-mood="angry"] {
+-  --accent: #ef4444;
+-  --accent-hover: #dc2626;
+-  --accent-2: #f97316;
+-  --accent-glow: rgba(239, 68, 68, 0.24);
++  --accent: #DC2626;
++  --accent-hover: #B91C1C;
++  --accent-2: #F59E0B;
++  --accent-light: #F87171;
++  --accent-glow: rgba(220, 38, 38, 0.30);
+ }
+ 
+ body[data-mood="sarcastic"] {
+-  --accent: #a855f7;
+-  --accent-hover: #9333ea;
+-  --accent-2: #ec4899;
+-  --accent-glow: rgba(168, 85, 247, 0.24);
++  --accent: #7C3AED;
++  --accent-hover: #6D28D9;
++  --accent-2: #F59E0B;
++  --accent-light: #A78BFA;
++  --accent-glow: rgba(124, 58, 237, 0.30);
+ }
+ 
+ * {
+@@ -57,7 +63,7 @@ body {
+   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+   background:
+     radial-gradient(900px 500px at 85% -10%, var(--accent-glow), transparent 60%),
+-    radial-gradient(700px 400px at 10% 10%, rgba(16, 185, 129, 0.08), transparent 55%),
++    radial-gradient(700px 400px at 10% 10%, rgba(245, 158, 11, 0.07), transparent 55%),
+     var(--bg);
+   color: var(--text);
+   min-height: 100vh;
+@@ -963,3 +969,322 @@ input:focus, textarea:focus, select:focus {
+   font-size: 1.2rem;
+   cursor: pointer;
+ }
++
++
++/* =====================================================================
++   UI REDESIGN v2 — glassmorphism, complementary palette (blue / amber),
++   sticky header, animated nav. Overrides above rules; no JS dependency
++   except ui-enhance.js for the sliding indicator, mobile menu & reveal.
++   ===================================================================== */
++
++/* ---- Glass surfaces ---- */
++.topbar, .tab-nav, .card, .lesson-card, .guide-card, .chat-box, .chat-input-bar {
++  background: var(--surface);
++  border: 1px solid var(--border);
++  -webkit-backdrop-filter: var(--glass-blur);
++  backdrop-filter: var(--glass-blur);
++  box-shadow: 0 8px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
++}
++@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
++  .topbar, .tab-nav, .card, .lesson-card, .guide-card, .chat-box, .chat-input-bar { background: rgba(15, 23, 42, 0.94); }
++}
++
++/* ---- Sticky header wrapper ---- */
++.site-top {
++  position: sticky;
++  top: 0;
++  z-index: 100;
++  margin: 0 -22px 18px;
++  padding: 12px 22px 4px;
++  background: linear-gradient(to bottom, rgba(11, 18, 32, 0.85), rgba(11, 18, 32, 0));
++  transition: background 0.3s var(--ease);
++}
++.site-top .topbar, .site-top .tab-nav { margin-bottom: 10px; }
++.site-top.is-scrolled { background: linear-gradient(to bottom, rgba(11, 18, 32, 0.95) 70%, rgba(11, 18, 32, 0)); }
++.site-top .topbar { transition: padding 0.3s var(--ease); }
++.site-top.is-scrolled .topbar { padding-top: 8px; padding-bottom: 8px; }
++.site-top.is-scrolled .subtitle { display: none; }
++
++.badge-free { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border-color: rgba(245, 158, 11, 0.45); }
++.icon-toggle.active { border-color: rgba(245, 158, 11, 0.55); color: #FBBF24; background: rgba(245, 158, 11, 0.1); }
++
++/* ---- Navigation tabs ---- */
++.tab-nav { position: relative; gap: 4px; scrollbar-width: none; }
++.tab-nav::-webkit-scrollbar { display: none; }
++.tab-btn {
++  position: relative;
++  z-index: 1;
++  min-height: 44px;
++  transition: color 0.25s var(--ease), transform 0.25s var(--ease), background 0.25s;
++}
++.tab-btn:hover { color: var(--text); transform: translateY(-1px); background: rgba(255, 255, 255, 0.06); }
++.tab-btn.active { color: #fff; }
++.tab-btn > span:first-child { transition: transform 0.3s var(--ease); }
++.tab-btn:hover > span:first-child, .tab-btn.active > span:first-child { transform: scale(1.18) rotate(-6deg); }
++
++/* sliding indicator (only when ui-enhance.js is running) */
++.nav-indicator {
++  position: absolute;
++  top: 6px;
++  left: 0;
++  height: calc(100% - 12px);
++  width: 0;
++  border-radius: 11px;
++  background: var(--accent);
++  box-shadow: 0 6px 20px var(--accent-glow);
++  transition: transform 0.4s var(--ease), width 0.4s var(--ease), background 0.4s;
++  pointer-events: none;
++}
++.js-nav .tab-btn.active { background: transparent; box-shadow: none; }
++
++/* focus visibility (accessibility) */
++.tab-btn:focus-visible, .chip-btn:focus-visible, .lang-toggle:focus-visible, .icon-toggle:focus-visible,
++.btn-primary:focus-visible, .btn-secondary:focus-visible, .btn-mic:focus-visible, .nav-toggle:focus-visible,
++.quick-pill:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
++  outline: 3px solid var(--accent-light);
++  outline-offset: 2px;
++}
++
++/* ---- Buttons ---- */
++.btn-primary {
++  min-height: 44px;
++  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), filter 0.2s;
++}
++.btn-primary:hover { transform: translateY(-2px); opacity: 1; box-shadow: 0 10px 24px var(--accent-glow); filter: brightness(1.08); }
++.btn-primary:active { transform: scale(0.97); }
++.btn-secondary { transition: transform 0.2s var(--ease), border-color 0.2s, background 0.2s; }
++.btn-secondary:hover { transform: translateY(-1px); }
++.btn-secondary:active { transform: scale(0.97); }
++.btn-cta { background: var(--accent-2); color: #0B1220; border: 0; font-weight: 800; }
++
++/* ---- Cards ---- */
++.lesson-card, .guide-card {
++  transition: transform 0.35s var(--ease), background 0.35s, border-color 0.35s, box-shadow 0.35s;
++}
++.lesson-card:hover, .guide-card:hover {
++  transform: translateY(-6px);
++  background: rgba(255, 255, 255, 0.11);
++  border-color: rgba(96, 165, 250, 0.5);
++  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
++}
++.lesson-icon { display: inline-block; transition: transform 0.35s var(--ease); }
++.lesson-card:hover .lesson-icon { transform: scale(1.15) rotate(-5deg); }
++.level-tag { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border-color: rgba(245, 158, 11, 0.4); }
++
++/* ---- Scroll reveal ---- */
++.reveal { opacity: 0; }
++.reveal.is-visible { opacity: 1; animation: rise 0.65s var(--ease) backwards; }
++@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
++
++/* ---- Mobile nav ---- */
++.nav-toggle { display: none; }
++@media (max-width: 820px) {
++  .site-top { margin: 0 -14px 14px; padding: 8px 14px 2px; }
++  .topbar { padding: 10px 14px; gap: 10px; }
++  .subtitle { display: none; }
++  .nav-toggle {
++    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
++    width: 100%; min-height: 44px; padding: 0 14px; margin-bottom: 8px;
++    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
++    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
++    color: var(--text); font: 700 0.9rem/1 inherit; font-family: inherit; cursor: pointer;
++  }
++  .nav-toggle .bars { transition: transform 0.3s var(--ease); }
++  .nav-toggle[aria-expanded="true"] .bars { transform: rotate(90deg); }
++  .tab-nav {
++    flex-direction: column; overflow: visible; margin-bottom: 8px;
++    max-height: 0; padding-top: 0; padding-bottom: 0; border-width: 0; opacity: 0; visibility: hidden;
++    transition: max-height 0.4s var(--ease), opacity 0.3s, padding 0.3s, visibility 0.3s;
++  }
++  .tab-nav.is-open { max-height: 420px; padding: 6px; border-width: 1px; opacity: 1; visibility: visible; }
++  .tab-btn { justify-content: flex-start; width: 100%; }
++  .js-nav .tab-nav .nav-indicator { display: none; }
++  .js-nav .tab-btn.active { background: var(--accent); box-shadow: 0 6px 20px var(--accent-glow); }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
++  .reveal { opacity: 1; }
++}
++
++
++/* ---- Polish pass: icons, richer active pill, glass depth ---- */
++.tab-icon { display: inline-flex; width: 18px; height: 18px; }
++.tab-icon svg { width: 100%; height: 100%; }
++.tab-btn { font-weight: 600; letter-spacing: 0.005em; }
++.nav-indicator {
++  background: linear-gradient(135deg, #2563EB, #1D4ED8);
++  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
++}
++.topbar, .tab-nav {
++  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03)), var(--surface);
++  border-color: rgba(255, 255, 255, 0.18);
++}
++.tab-nav { border-radius: 18px; padding: 6px; }
++.brand-avatar { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15), 0 0 24px var(--accent-glow); }
++.brand h1 { font-size: 1.3rem; }
++.mood-status { background: rgba(255, 255, 255, 0.07); }
++
++/* ---- Decorative icons (CSS masks; replace former emoji) ---- */
++[data-i18n="verbCheckerTitle"]::before,
++[data-ielts-tab="speaking"]::before,
++[data-ielts-tab="writing"]::before,
++[data-ielts-tab="reading"]::before,
++#tryout-streak-stat::before,
++#tryout-rp-stat::before,
++.timer-pill::before,
++.champion-crown::before,
++[data-i18n="leaderboardTitle"]::before {
++  content: ""; display: inline-block; width: 1.05em; height: 1.05em; margin-right: 0.55em; vertical-align: -0.16em;
++  background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
++}
++[data-i18n="verbCheckerTitle"]::before { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%228%22/%3E%3Cpath d=%22m21 21-4.3-4.3%22/%3E%3C/svg%3E"); }
++[data-ielts-tab="speaking"]::before { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z%22/%3E%3Cpath d=%22M19 10v2a7 7 0 0 1-14 0v-2%22/%3E%3Cline x1=%2212%22 x2=%2212%22 y1=%2219%22 y2=%2222%22/%3E%3C/svg%3E"); }
++[data-ielts-tab="writing"]::before { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 20h9%22/%3E%3Cpath d=%22M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z%22/%3E%3C/svg%3E"); }
++[data-ielts-tab="reading"]::before { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z%22/%3E%3Cpath d=%22M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z%22/%3E%3C/svg%3E"); }
++#tryout-streak-stat::before { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z%22/%3E%3C/svg%3E"); }
++#tryout-rp-stat::before { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolygon points=%2212 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2%22/%3E%3C/svg%3E"); }
++.timer-pill::before { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpolyline points=%2212 6 12 12 16 14%22/%3E%3C/svg%3E"); }
++.champion-crown::before { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14%22/%3E%3C/svg%3E"); }
++[data-i18n="leaderboardTitle"]::before { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 9H4.5a2.5 2.5 0 0 1 0-5H6%22/%3E%3Cpath d=%22M18 9h1.5a2.5 2.5 0 0 0 0-5H18%22/%3E%3Cpath d=%22M4 22h16%22/%3E%3Cpath d=%22M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22%22/%3E%3Cpath d=%22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22%22/%3E%3Cpath d=%22M18 2H6v7a6 6 0 0 0 12 0V2Z%22/%3E%3C/svg%3E"); }
++
++/* =====================================================================
++   ELEGANT LAYER v3 — refined typography, hairline glass, restrained gold
++   accents. Visual only: layout, markup flow and behaviour are unchanged.
++   ===================================================================== */
++:root {
++  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
++  --font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
++  --hairline: rgba(255, 255, 255, 0.10);
++  --gold: #E8C27A;
++  --radius: 16px;
++}
++body { font-family: var(--font-ui); letter-spacing: 0.003em; }
++::selection { background: rgba(96, 165, 250, 0.35); color: #fff; }
++* { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
++.ico { display: block; flex-shrink: 0; }
++
++/* ---- Typography ---- */
++.brand h1, .section-header h2, .guide-modal-card h2, .champion-name, .verb-checker-card h3, .guide-card h3, .lesson-card h3 {
++  font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em;
++}
++.brand h1 { font-size: 1.45rem; }
++.section-header h2 { font-size: 1.75rem; margin-bottom: 6px; }
++.section-header p { font-size: 0.95rem; max-width: 62ch; }
++.subtitle { letter-spacing: 0.02em; }
++
++/* ---- Header ---- */
++.topbar { border-radius: 20px; padding: 14px 22px; border-color: var(--hairline); }
++.brand-avatar {
++  font-family: var(--font-display); font-size: 1.55rem; font-weight: 600; color: var(--gold);
++  background: linear-gradient(145deg, rgba(232, 194, 122, 0.16), rgba(255, 255, 255, 0.03));
++  border: 1px solid rgba(232, 194, 122, 0.55); box-shadow: 0 0 0 4px rgba(232, 194, 122, 0.07), 0 0 28px rgba(232, 194, 122, 0.12);
++}
++.badge-free {
++  font-family: var(--font-ui); font-size: 0.6rem; letter-spacing: 0.14em; padding: 3px 9px;
++  background: transparent; color: var(--gold); border: 1px solid rgba(232, 194, 122, 0.5); transform: translateY(-1px);
++}
++.mood-status { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.18); box-shadow: none; font-weight: 600; letter-spacing: 0.01em; }
++#mood-emoji::before {
++  content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%;
++  background: var(--accent-light); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06), 0 0 12px var(--accent-glow);
++}
++.mistake-counter { background: rgba(255, 255, 255, 0.08); font-variant-numeric: tabular-nums; }
++.control-group, .lang-toggle, .icon-toggle { background: rgba(255, 255, 255, 0.04); border-color: var(--hairline); }
++.lang-toggle, .icon-toggle { min-height: 40px; letter-spacing: 0.04em; }
++.lang-toggle svg, .icon-toggle svg { width: 16px; height: 16px; }
++.icon-toggle { padding: 0 12px; }
++.icon-toggle svg { width: 18px; height: 18px; }
++.icon-toggle.active { border-color: rgba(232, 194, 122, 0.55); color: var(--gold); background: rgba(232, 194, 122, 0.08); }
++.chip-btn { font-weight: 600; letter-spacing: 0.02em; }
++
++/* ---- Navigation ---- */
++.tab-nav { border-radius: 18px; border-color: var(--hairline); }
++.tab-btn { font-size: 0.9rem; letter-spacing: 0.01em; }
++.tab-icon { opacity: 0.85; }
++.tab-btn.active .tab-icon { opacity: 1; }
++.tab-btn:hover > span:first-child, .tab-btn.active > span:first-child { transform: scale(1.08); }
++.nav-toggle svg { width: 18px; height: 18px; }
++
++/* ---- Cards & lists ---- */
++.card, .lesson-card, .guide-card, .chat-box, .chat-input-bar { border-color: var(--hairline); }
++.lesson-card, .guide-card { padding: 22px; }
++.lesson-card:hover, .guide-card:hover { transform: translateY(-4px); border-color: rgba(232, 194, 122, 0.4); }
++.lesson-icon {
++  width: 46px; height: 46px; display: grid; place-items: center; border-radius: 13px;
++  color: var(--gold); background: rgba(232, 194, 122, 0.08); border: 1px solid rgba(232, 194, 122, 0.3);
++}
++.lesson-icon .ico { width: 22px; height: 22px; }
++.lesson-card:hover .lesson-icon { transform: none; background: rgba(232, 194, 122, 0.14); }
++.level-tag, .tag {
++  font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold);
++  background: transparent; border: 1px solid rgba(232, 194, 122, 0.4);
++}
++.guide-card h3 { font-size: 1.1rem; color: var(--gold); }
++.vocab-list strong { color: var(--text); font-weight: 600; }
++
++/* ---- Buttons ---- */
++.btn-primary { border-radius: 12px; letter-spacing: 0.02em; background: linear-gradient(135deg, var(--accent), var(--accent-hover)); box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
++.btn-secondary, .mini-btn, .quick-pill { border-color: var(--hairline); background: rgba(255, 255, 255, 0.05); }
++.btn-secondary:hover, .mini-btn:hover, .quick-pill:hover { border-color: rgba(232, 194, 122, 0.45); }
++.btn-mic { display: inline-grid; place-items: center; background: rgba(255, 255, 255, 0.05); border-color: var(--hairline); color: var(--text-muted); }
++.btn-mic:hover { color: var(--text); border-color: var(--accent-light); }
++.btn-mic.listening { color: #fff; }
++.quick-pill { font-weight: 500; }
++
++/* ---- Chat ---- */
++.chat-box { border-radius: 20px; }
++.msg { border-radius: 18px; font-size: 0.95rem; }
++.msg-ai { background: rgba(255, 255, 255, 0.05); border-color: var(--hairline); }
++.msg-ai-header { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.66rem; color: var(--gold); }
++.msg-ai-header::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-light); box-shadow: 0 0 10px var(--accent-glow); }
++.indo-box { border-color: var(--hairline); }
++.tip-text { color: var(--gold); }
++input[type="text"], input[type="search"], textarea, select { background: rgba(255, 255, 255, 0.05); border-color: var(--hairline); font-family: inherit; }
++
++/* ---- IELTS / lab ---- */
++.subtab-btn { font-size: 0.9rem; border-color: var(--hairline); background: rgba(255, 255, 255, 0.04); transition: all 0.25s var(--ease); }
++.subtab-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.28); }
++.subtab-btn.active { background: rgba(37, 99, 235, 0.22); border-color: var(--accent-light); color: #fff; }
++.verb-table th { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.7rem; color: var(--gold); }
++.band-badge { font-family: var(--font-display); }
++
++/* ---- Tryout & leaderboard ---- */
++.tier-badge { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; letter-spacing: 0.03em; background: rgba(255, 255, 255, 0.04); border-color: var(--hairline); }
++.tier-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tier, #94a3b8); box-shadow: 0 0 8px var(--tier, transparent); }
++.tier-bronze { --tier: #D9A066; color: #E8B684; }
++.tier-silver { --tier: #CBD5E1; color: #DCE3EC; }
++.tier-gold { --tier: #FBBF24; color: #FBBF24; }
++.tier-platinum { --tier: #7DD3FC; color: #7DD3FC; }
++.tier-diamond { --tier: #A5B4FC; color: #B8C4FD; }
++.tryout-stats span { background: rgba(255, 255, 255, 0.04); border-color: var(--hairline); font-weight: 600; }
++.timer-pill { font-variant-numeric: tabular-nums; color: var(--gold); background: rgba(232, 194, 122, 0.1); border-color: rgba(232, 194, 122, 0.4); font-weight: 700; }
++.champion-card { background: linear-gradient(145deg, rgba(232, 194, 122, 0.14), rgba(37, 99, 235, 0.14)); border: 1px solid rgba(232, 194, 122, 0.45); border-radius: 18px; }
++.champion-crown { color: var(--gold); text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.68rem; }
++.champion-name { font-size: 1.5rem; }
++.lb-item { background: rgba(255, 255, 255, 0.04); border-color: var(--hairline); }
++.lb-score { color: var(--gold); font-variant-numeric: tabular-nums; }
++.sync-badge { background: transparent; }
++
++/* ---- Guide modal ---- */
++.guide-modal-card { background: rgba(15, 23, 42, 0.92); border-color: rgba(255, 255, 255, 0.18); border-radius: 22px; -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
++.guide-modal-icon {
++  width: 56px; height: 56px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%;
++  color: var(--gold); background: rgba(232, 194, 122, 0.08); border: 1px solid rgba(232, 194, 122, 0.4);
++}
++.guide-modal-icon .ico { width: 26px; height: 26px; }
++.guide-modal-card h2 { font-size: 1.4rem; }
++
++/* ---- Final contrast safety (amber on dark navy >= 7:1) ---- */
++.level-tag, .tag, .badge-free, .timer-pill, .champion-crown, .guide-card h3, .tip-text, .verb-table th, .msg-ai-header { color: var(--gold); }
++
++/* ---- Readability over the galaxy + compact mobile header ---- */
++.section-header h2, .section-header p { text-shadow: 0 2px 14px rgba(11, 18, 32, 0.95), 0 0 2px rgba(11, 18, 32, 0.8); }
++@media (max-width: 820px) {
++  .section-header h2 { font-size: 1.45rem; }
++  .topbar-controls { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; scrollbar-width: none; }
++  .topbar-controls::-webkit-scrollbar { display: none; }
++  .topbar-controls > * { flex-shrink: 0; }
++  .site-top.is-scrolled .topbar-controls { display: none; }
++}
++.subtab-btn { background: rgba(11, 18, 32, 0.6); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+diff --git a/ui-enhance.js b/ui-enhance.js
+new file mode 100644
+index 0000000..e9b19d0
+--- /dev/null
++++ b/ui-enhance.js
+@@ -0,0 +1,95 @@
++/* UI enhancements: sticky header state, sliding tab indicator, mobile menu,
++   scroll-reveal. Purely additive — app.js tab logic is untouched. */
++(function () {
++  'use strict';
++  const root = document.documentElement;
++  const top = document.getElementById('site-top');
++  const nav = document.getElementById('tab-nav');
++  const toggle = document.getElementById('nav-toggle');
++  const toggleLabel = document.getElementById('nav-toggle-label');
++  if (!nav) return;
++  root.classList.add('js-nav');
++
++  /* Sticky header: compact when scrolled */
++  const onScroll = () => top && top.classList.toggle('is-scrolled', window.scrollY > 8);
++  window.addEventListener('scroll', onScroll, { passive: true });
++  onScroll();
++
++  /* Sliding indicator */
++  const indicator = document.createElement('span');
++  indicator.className = 'nav-indicator';
++  indicator.setAttribute('aria-hidden', 'true');
++  nav.prepend(indicator);
++  const tabs = () => Array.from(nav.querySelectorAll('.tab-btn'));
++
++  function sync() {
++    const active = nav.querySelector('.tab-btn.active');
++    tabs().forEach((t) => {
++      const on = t === active;
++      t.setAttribute('role', 'tab');
++      t.setAttribute('aria-selected', on ? 'true' : 'false');
++      t.tabIndex = on ? 0 : -1;
++    });
++    if (!active) return;
++    indicator.style.width = active.offsetWidth + 'px';
++    indicator.style.transform = 'translateX(' + active.offsetLeft + 'px)';
++    if (toggleLabel) {
++      const label = active.querySelector('[data-i18n]');
++      toggleLabel.textContent = label ? label.textContent : 'Menu';
++    }
++    if (nav.scrollWidth > nav.clientWidth) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
++  }
++  // app.js toggles .active on tab buttons; follow that (also covers language changes)
++  new MutationObserver(sync).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'], characterData: true, childList: true });
++  window.addEventListener('resize', sync);
++  window.addEventListener('load', sync);
++  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
++  sync();
++
++  /* Keyboard: arrow keys move between tabs */
++  nav.addEventListener('keydown', (e) => {
++    const list = tabs();
++    const i = list.indexOf(document.activeElement);
++    if (i < 0) return;
++    let n = null;
++    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = list[(i + 1) % list.length];
++    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = list[(i - 1 + list.length) % list.length];
++    if (e.key === 'Home') n = list[0];
++    if (e.key === 'End') n = list[list.length - 1];
++    if (n) { e.preventDefault(); n.focus(); n.click(); }
++  });
++
++  /* Mobile menu */
++  function setOpen(open) {
++    nav.classList.toggle('is-open', open);
++    if (!toggle) return;
++    toggle.setAttribute('aria-expanded', String(open));
++    toggle.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
++  }
++  if (toggle) toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
++  nav.addEventListener('click', (e) => { if (e.target.closest('.tab-btn')) setOpen(false); });
++  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
++  window.matchMedia('(min-width: 821px)').addEventListener('change', (m) => { if (m.matches) setOpen(false); });
++
++  /* Scroll reveal (also for cards that app.js renders later) */
++  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
++  const SEL = '.lesson-card, .guide-card, .section-header, .main-content .card';
++  const io = new IntersectionObserver((entries) => {
++    let n = 0;
++    entries.forEach((en) => {
++      if (!en.isIntersecting) return;
++      en.target.style.animationDelay = Math.min(n++, 8) * 60 + 'ms';
++      en.target.classList.add('is-visible');
++      io.unobserve(en.target);
++    });
++  }, { threshold: 0.12 });
++  const watch = (el) => { if (!el.dataset.rv) { el.dataset.rv = '1'; el.classList.add('reveal'); io.observe(el); } };
++  const scan = (scope) => {
++    if (scope.matches && scope.matches(SEL)) watch(scope);
++    scope.querySelectorAll && scope.querySelectorAll(SEL).forEach(watch);
++  };
++  const main = document.querySelector('.main-content') || document.body;
++  scan(main);
++  new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && scan(n))))
++    .observe(main, { childList: true, subtree: true });
++})();

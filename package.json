@@ -1,0 +1,16 @@
+{
+  "name": "bilingual-ai-english-platform",
+  "version": "1.0.0",
+  "description": "100% Free Bilingual AI English & IELTS Learning Platform with Adaptive Tutor Liam",
+  "private": true,
+  "scripts": {
+    "dev": "node dev-server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "firebase": "^13.5.0"
+  }
+}
